@@ -15,6 +15,8 @@ def patch(root):
     for name in ('ItemCatalog.razor','CatalogChoice.cs','CatalogPlacement.cs','CatalogItemFactory.cs','CatalogOptionField.razor'):
         shutil.copyfile(here/name,destination/name)
     shutil.copyfile(here/'Shared.csproj',root/'MUnique.OpenMU.Web.Shared.csproj')
+    shutil.copyfile(here/'QuickCharacter.razor',root/'Components/Form/QuickCharacter.razor')
+    replace(root/'Components/Form/AutoForm.razor', '<DataAnnotationsValidator />', '<DataAnnotationsValidator />\n        @if (Model is MUnique.OpenMU.DataModel.Entities.Character character) { <QuickCharacter Character="character" /> }')
     replace(root/'Components/ItemEdit/ItemEdit.razor',
             '<LookupField @bind-Value="@_viewModel.Definition" />',
             '<ItemCatalog PickOnly="true" CurrentDefinition="@_viewModel.Definition" OnChoose="ChooseCatalogDefinition" />')

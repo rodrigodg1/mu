@@ -303,7 +303,7 @@ def build_host():
                  'server/compose.visual.yaml','server/disable-test-accounts.sql'):
         (helper/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/name,helper/name)
-    for name in ('Dockerfile','Shared.csproj','ItemCatalog.razor','CatalogChoice.cs','CatalogPlacement.cs','CatalogItemFactory.cs','CatalogOptionField.razor','patch.py','Tests.csproj','PlacementTests.cs'):
+    for name in ('Dockerfile','Shared.csproj','ItemCatalog.razor','CatalogChoice.cs','CatalogPlacement.cs','CatalogItemFactory.cs','CatalogOptionField.razor','QuickCharacter.razor','patch.py','Tests.csproj','PlacementTests.cs'):
         target=helper/'server/editor'/name;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/'server/editor'/name,target)
     build_launcher(staging,role='host',architectures=['arm64','x86_64'])

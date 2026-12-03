@@ -1,0 +1,50 @@
+@using MUnique.OpenMU.DataModel.Entities
+@using MUnique.OpenMU.DataModel.Configuration
+@using MUnique.OpenMU.GameLogic.Attributes
+@using MUnique.OpenMU.AttributeSystem
+@using MUnique.OpenMU.Web.Shared.Services
+@using MUnique.OpenMU.Persistence
+@inject ILookupController Lookup
+
+<section class="quick-character">
+    <header><div><small>ADMINISTRAÇÃO DE PERSONAGEM</small><h2>@Character.Name</h2><p>Altere os campos juntos e use Salvar personagem ao final.</p></div><span>EDIÇÃO RÁPIDA</span></header>
+    <p class="quick-notice">Desconecte a conta do jogo antes de salvar. Nível, experiência, pontos e quests são campos separados.</p>
+    <div class="quick-grid">
+        <label>Classe<select class="form-select" value="@ClassIndex" @onchange="SetClass"><option value="-1">Selecione</option>@for (int i=0;i<_classes.Length;i++){<option value="@i">@_classes[i].ToString()</option>}</select></label>
+        @foreach (var field in Fields)
+        {
+            var stat = Character.Attributes.FirstOrDefault(a => a.Definition?.Id == field.Definition.Id);
+            var minimum = field.Name == "Nível" ? 1 : 0;
+            <label>@field.Name
+                @if (stat is null) { <span class="quick-missing">Não disponível neste personagem</span> }
+                else { <input class="form-control" type="number" min="@minimum" max="65535" step="1" value="@stat.Value" @onchange="e => ChangeStat(stat, e, minimum)" /> }
+            </label>
+        }
+        <label>Pontos disponíveis<InputNumber class="form-control" min="0" @bind-Value="Character.LevelUpPoints" /></label>
+        <label>Experiência<InputNumber class="form-control" min="0" @bind-Value="Character.Experience" /></label>
+        <label>Experiência master<InputNumber class="form-control" min="0" @bind-Value="Character.MasterExperience" /></label>
+        <label>Pontos master<InputNumber class="form-control" min="0" @bind-Value="Character.MasterLevelUpPoints" /></label>
+    </div>
+    @if (_error is not null) { <p role="alert" class="quick-error">@_error</p> }
+    <button type="submit" class="btn btn-primary" disabled="@(_error is not null)">Salvar personagem</button>
+    <p class="quick-notice">Trocar classe não concede habilidades, conclui quests nem ajusta requisitos de equipamentos automaticamente.</p>
+</section>
+<style>
+.quick-character{padding:24px;border-radius:14px;margin:12px 0 24px;background:#171e2b;color:#f5f2e9;box-shadow:0 6px 24px #0003}.quick-character header{display:flex;justify-content:space-between;gap:20px}.quick-character header small,.quick-character header span{color:#e1be77;letter-spacing:.12em;font-size:.7rem}.quick-character h2{margin:6px 0;font-size:1.6rem}.quick-character p{font-size:.87rem;color:#d5d9df}.quick-character .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}.quick-grid label{display:grid;gap:6px;font-size:.85rem}.quick-character .form-control,.quick-character .form-select{background:#252e3d;color:#fff;border:1px solid #7b8391;min-height:42px}.quick-missing{color:#e6c98b;font-size:.8rem}.quick-character .quick-error{color:#ff9d94}.quick-character .quick-notice{margin:14px 0}
+</style>
+@code {
+    [Parameter,EditorRequired] public Character Character { get; set; } = null!;
+    [CascadingParameter] public IContext PersistenceContext { get; set; } = null!;
+    [CascadingParameter] public EditContext EditContext { get; set; } = null!;
+    private CharacterClass[] _classes = Array.Empty<CharacterClass>();
+    private string? _error;
+    private static readonly (string Name, AttributeDefinition Definition)[] Fields = { ("Nível",Stats.Level),("Resets",Stats.Resets),("Força",Stats.BaseStrength),("Agilidade",Stats.BaseAgility),("Vitalidade",Stats.BaseVitality),("Energia",Stats.BaseEnergy),("Liderança",Stats.BaseLeadership) };
+    private int ClassIndex => Array.FindIndex(_classes, c => c.Equals(Character.CharacterClass));
+    protected override async Task OnInitializedAsync() => _classes = (await Lookup.GetSuggestionsAsync<CharacterClass>("", PersistenceContext)).ToArray();
+    private void SetClass(ChangeEventArgs e) { if (int.TryParse(e.Value?.ToString(),out var i) && i >= 0 && i < _classes.Length) { Character.CharacterClass = _classes[i]; EditContext.NotifyFieldChanged(new(Character,nameof(Character.CharacterClass))); } }
+    private void ChangeStat(StatAttribute stat, ChangeEventArgs e, int minimum)
+    {
+        if (!int.TryParse(e.Value?.ToString(),out var value) || value < minimum || value > 65535) { _error = "Informe valores inteiros entre o mínimo indicado e 65535."; return; }
+        stat.Value = value; _error = null; EditContext.NotifyFieldChanged(new(stat,nameof(StatAttribute.Value)));
+    }
+}
