@@ -1,0 +1,51 @@
+# Validation record
+
+Date: 2026-12-03, Australia/Brisbane. Local checks used an Apple M4 Pro Mac with macOS 27.0.1, Docker Engine 29.8.0, Compose v5.5.1 and Swift 6.4. These are tested conditions, not minimum hardware requirements. No independent reproduction is claimed.
+
+## Completed locally
+
+- Initialized a separate Docker project from the new repository, with private state outside the checkout. The base initialization file published only the panel on loopback. The world stopped and the reserved upstream test accounts were banned before the LAN override was enabled.
+- Started the LAN world and verified TCP 44406, 45901–45906 and 45980 at the configured private address. Sent the actual connect-server protocol request and verified that its response advertised that same private address and a published game listener. No fixed assumption that the open-source listener uses port 45901 is made; the tested server returned 45902.
+- Checked that unauthenticated panel requests redirect to login, the panel binding is loopback-only, and PostgreSQL has no published host port. Confirmed that no reserved test login remains enabled.
+- Restored the previous private world into the new project's database and panel-key volume. The source snapshot and credentials remained outside this public checkout. The new host's generated database/panel credentials and address were preserved. Reserved test logins were disabled after restoration.
+- Exercised a complete database/key-ring restore against the destination world, including a recovery backup, and ran the LAN doctor afterwards. The previous world was kept as a recovery copy rather than erased.
+- Installed the Apple Silicon player from the pinned runtime/data and public macOS-26 Homebrew bottles. Compared its imported library symbols with the bundled exports, rewrote external library paths, and signed the inner game and outer player app. No Homebrew installation is required on a recipient of this ready package.
+- Built a player-only ZIP outside Git, with no host module or server configuration. The package contains public third-party notices and the repository's MIT license. The initial config disables saved game credentials.
+- Built the host launcher for both ARM64 and x86_64 with `lipo`, using the same source and no embedded machine path or credential.
+- Passed 13 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation and credential/artifact detection.
+- Passed source auditing and Gitleaks 8.30.1 with no detected credentials. The source audit also compares public files with actual local host passwords without printing those values. Private state, exports and caches are outside the repository, not merely ignored files in it.
+
+## Repeat the checks
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tools/audit.py
+./mu server doctor
+./mu server backup
+./mu server verify-backup "/private/backup/directory"
+python3 tools/check_player.py
+```
+
+`bash tests/integration.sh` creates a disposable Docker project with its own external temporary state and admin port. Run it on an otherwise unused LAN game-port address; it cannot coexist with another world publishing those same game ports on that address. Its cleanup removes only that generated project and its volumes. The normal GitHub Checks workflow runs this on a Linux AMD64 runner, runs source checks, and builds the host launcher on Apple Silicon and Intel macOS runners.
+
+The manually dispatched **Native client build** workflow tests the full source-build path on its selected Mac runner. Its status must be checked separately from the lightweight launcher build. No original game runtime/data is uploaded as an artifact by that workflow.
+
+## Remaining coverage limits
+
+- A second physical Mac and a real multiplayer session were not available for automated testing. Host-side redirect/port tests cannot establish the behavior of a particular Wi-Fi guest network, access-point isolation, firewall or local-network privacy prompt on a friend's Mac.
+- The downloaded runtime and library bottles target ARM64/macOS 26+. The package manifest records its actual minimum. Intel and older supported macOS use the source-build path; full build and runtime coverage for those configurations is recorded separately from the tested ARM download path. No claim is made for every historical macOS release.
+- The source-build toolchain includes external Homebrew packages. Their versions can vary by supported Mac/OS; the MuMain commit, runtime/data inputs, ARM runtime libraries and Docker artifacts are pinned in `versions.json`.
+- The matching data release lacks sounds/music. There is no exhaustive test of every class, map, monster, skill, event, combat behavior or balance rule.
+- The panel is a generic editor. Online game accounts must be logged out before editing saved data. Creating an object can require refreshing its saved-data context before editing it.
+- The setup is for a trusted LAN. No public hosting, WAN access, HTTPS deployment, hostile-peer security evaluation or game-transport encryption was validated.
+- OpenMU's image has no source-revision label. Its digest pins the executed artifact, while the reference source commit is a separate documentation reference.
+
+## Completion checklist
+
+- [x] Host/player responsibilities, actual command behavior and data locations are documented.
+- [x] Docker, client inputs, architectures, versions and checksums are recorded.
+- [x] Executed checks and limitations are stated, with repeatable commands.
+- [x] A fresh clone provides the installer, configuration, source and instructions; original game files come from pinned upstream downloads.
+- [x] LAN boundaries, private storage, trust assumptions and editor limitations are explicit.
+- [x] The implementation can be used from its README without prior chat context.
+- [x] No private world state, credentials or rebuildable game archives are intended for Git; MIT scope and third-party rights are distinct.

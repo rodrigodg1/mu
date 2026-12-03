@@ -1,0 +1,26 @@
+name: Native client build
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac build machine
+        required: true
+        default: macos-15-intel
+        type: choice
+        options: [macos-15-intel, macos-26]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.404'
+      - run: brew install cmake ninja pkgconf openssl@3 jpeg-turbo cryptopp brotli
+      - run: ./mu client install --build --jobs 4
+      - run: codesign --verify --deep --strict "$HOME/Applications/MU Player.app"
+      - run: cat "$HOME/Applications/MU Player.app/Contents/Resources/client-build.json"
+      # No runtime/data artifact is uploaded; original game assets stay with their upstream source.

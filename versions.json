@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "client": {
+    "repository": "https://github.com/sven-n/MuMain",
+    "release": "v1.51.0",
+    "commit": "87d5465d3fffad44f4e4448d0df014809019803d",
+    "data_release": "data-1dca1ec64c46e125"
+  },
+  "client_archives": [
+    {
+      "name": "MuMain-macos-native-arm64-release-editor-off-no-data.tar.gz",
+      "url": "https://github.com/sven-n/MuMain/releases/download/v1.51.0/MuMain-macos-native-arm64-release-editor-off-no-data.tar.gz",
+      "sha256": "6108a3f5b03e715d31f5871937db6d89fecb55b70f1526830fbae2ebe3181bda",
+      "bytes": 14804903
+    },
+    {
+      "name": "MuMain-data-1dca1ec64c46e125.tar.gz",
+      "url": "https://github.com/sven-n/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
+      "sha256": "57dd4270e9fdd131993ff3bccb054bdc7d608b5452e5bff8d396a94ae3cf9887",
+      "bytes": 480617305
+    }
+  ],
+  "server": {
+    "repository": "https://github.com/MUnique/OpenMU",
+    "image": "munique/openmu@sha256:9df9ec309e6ae3dbeab1695f9923e6890c847db7ec8d4deb888927921599d3ab",
+    "platforms": [
+      "linux/arm64",
+      "linux/amd64"
+    ],
+    "reference_source_commit": "0a7a83c5794cb0cbb9c29de2e3eeb50b324fedc7",
+    "source_match": "Container digest pins the artifact; an exact source-commit match is unverified."
+  },
+  "database": {
+    "image": "postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+    "observed_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+  },
+  "client_libraries": [
+    {
+      "formula": "openssl@3",
+      "version": "3.5.10",
+      "name": "openssl-3-arm64-tahoe.bottle.tar.gz",
+      "url": "https://ghcr.io/v2/homebrew/core/openssl/3/blobs/sha256:1fed5d2f0cda8d96635396c25ef1e277ec4c8adac3f452d1b0d0eea460280e8b",
+      "sha256": "1fed5d2f0cda8d96635396c25ef1e277ec4c8adac3f452d1b0d0eea460280e8b",
+      "minimum_macos_major": 26
+    },
+    {
+      "formula": "jpeg-turbo",
+      "version": "3.2.1",
+      "name": "jpeg-turbo-arm64-tahoe.bottle.tar.gz",
+      "url": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:d11374b84a9782d88a6f33409c564e92e172a3fb8658eb09aa297063c8271e61",
+      "sha256": "d11374b84a9782d88a6f33409c564e92e172a3fb8658eb09aa297063c8271e61",
+      "minimum_macos_major": 26
+    }
+  ]
+}

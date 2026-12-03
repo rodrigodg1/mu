@@ -1,0 +1,51 @@
+services:
+  database:
+    image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Use ./mu server init}
+      POSTGRES_DB: openmu
+    volumes:
+      - world-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d openmu"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    stop_grace_period: 30s
+    restart: unless-stopped
+  world:
+    image: munique/openmu@sha256:9df9ec309e6ae3dbeab1695f9923e6890c847db7ec8d4deb888927921599d3ab
+    command: ["-resolveIP:${LAN_ADDRESS:?Use ./mu server init}", "-deamon"]
+    environment:
+      DB_HOST: database
+      DB_ADMIN_USER: postgres
+      DB_ADMIN_PW: ${DB_PASSWORD:?Use ./mu server init}
+      ASPNETCORE_URLS: http://+:8080
+      OPENMU_ADMIN_USER: admin
+      OPENMU_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Use ./mu server init}
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-8089}:8080"
+    volumes:
+      - panel-keys:/app/data-protection-keys
+      - world-logs:/app/logs
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 15s
+    stop_grace_period: 60s
+    restart: unless-stopped
+volumes:
+  world-data:
+  panel-keys:
+  world-logs:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:?Use ./mu server init}

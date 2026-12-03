@@ -1,0 +1,7 @@
+# Loaded only after initialization has disabled the bundled test accounts.
+services:
+  world:
+    ports:
+      - "${LAN_ADDRESS}:44406:44406"
+      - "${LAN_ADDRESS}:45901-45906:45901-45906"
+      - "${LAN_ADDRESS}:45980:45980"
