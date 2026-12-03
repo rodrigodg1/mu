@@ -230,7 +230,7 @@ struct AccessView: View {
                 Button("Copiar senha") { world.copy(world.credentials["ADMIN_PASSWORD"] ?? "") }
             }
             Divider()
-            Text("Endereço para jogadores: " + (world.credentials["LAN_ADDRESS"] ?? "Não configurado")).textSelection(.enabled)
+            Text("Endereço para jogadores: " + (world.credentials["NETWORK_MODE"] == "local" ? "127.0.0.1" : (world.credentials["LAN_ADDRESS"] ?? "Não configurado"))).textSelection(.enabled)
             Text("Crie uma conta de jogo para cada amigo em Accounts. Compartilhe o endereço do servidor e a conta desse jogador. A senha do painel permite administrar todo o mundo.")
                 .font(.system(size: 12)).foregroundStyle(.secondary).lineSpacing(5)
             HStack { Spacer(); Button("Concluído") { dismiss() }.keyboardShortcut(.defaultAction) }

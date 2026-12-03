@@ -1,0 +1,8 @@
+# Use the same world and database with ports restricted to the host Mac.
+services:
+  world:
+    command: ["-resolveIP:127.0.0.1", "-deamon"]
+    ports:
+      - "127.0.0.1:44406:44406"
+      - "127.0.0.1:45901-45906:45901-45906"
+      - "127.0.0.1:45980:45980"

@@ -33,7 +33,9 @@ def compose(*arguments, lan=None, capture=False, data=None, check=True):
     if visual: args += ['-f',str(ROOT/'server/compose.visual.yaml')]
     use_lan = lan if lan is not None else marker().exists()
     if use_lan:
-        args += ['-f', str(ROOT/'server/compose.lan.yaml')]
+        mode = config.get('NETWORK_MODE', 'lan')
+        if mode not in ('local', 'lan'): raise ValueError('Invalid network mode.')
+        args += ['-f', str(ROOT/('server/compose.local.yaml' if mode == 'local' else 'server/compose.lan.yaml'))]
     environment=dict(os.environ,**(editor.configuration() if visual else {}))
     return run(args + list(arguments), capture=capture, data=data, check=check,env=environment)
 
@@ -64,7 +66,7 @@ def choose_subnet():
     raise ValueError('No unused MU LAN subnet was found. Configure NETWORK_SUBNET outside the checkout.')
 
 
-def configure(address=None, project=None, admin_port=None):
+def configure(address=None, project=None, admin_port=None, mode=None):
     docker_ready()
     config = read_config(False)
     name = project or config.get('COMPOSE_PROJECT_NAME','mu-lan')
@@ -75,8 +77,16 @@ def configure(address=None, project=None, admin_port=None):
     port = int(admin_port or config.get('ADMIN_PORT',8089))
     if not 1024 <= port <= 65535:
         raise ValueError('Choose an admin port between 1024 and 65535.')
+    if mode is not None and mode not in ('local', 'lan'): raise ValueError('Invalid network mode.')
+    network_mode = mode or config.get('NETWORK_MODE','lan')
+    candidate = address or config.get('LAN_ADDRESS')
+    if network_mode == 'local' and not candidate:
+        candidate = '127.0.0.1'
+    elif not candidate or (network_mode == 'lan' and candidate == '127.0.0.1'):
+        candidate = detect_address()
     config.update(COMPOSE_PROJECT_NAME=name,
-                  LAN_ADDRESS=lan_address(address or config.get('LAN_ADDRESS') or detect_address()),
+                  NETWORK_MODE=network_mode,
+                  LAN_ADDRESS='127.0.0.1' if network_mode == 'local' and candidate == '127.0.0.1' else lan_address(candidate),
                   ADMIN_PORT=str(port),
                   NETWORK_SUBNET=config.get('NETWORK_SUBNET') or choose_subnet(),
                   DB_PASSWORD=config.get('DB_PASSWORD') or secrets.token_hex(24),
@@ -102,8 +112,8 @@ def harden():
     sql((ROOT/'server/disable-test-accounts.sql').read_text())
 
 
-def initialize(address=None, project=None, admin_port=None):
-    configure(address, project, admin_port)
+def initialize(address=None, project=None, admin_port=None, mode=None):
+    configure(address, project, admin_port, mode)
     if marker().exists():
         print('Host already initialized. Configuration is preserved.')
         return
@@ -127,13 +137,14 @@ def start():
 
 def info_text():
     config = read_config()
-    return f"Players: {config['LAN_ADDRESS']}:44406 | Host panel: http://127.0.0.1:{config['ADMIN_PORT']}/"
+    address = '127.0.0.1' if config.get('NETWORK_MODE') == 'local' else config['LAN_ADDRESS']
+    return f"Players: {address}:44406 | Host panel: http://127.0.0.1:{config['ADMIN_PORT']}/"
 
 
 def info():
     config = read_config(False)
     return {'configured': bool(config), 'initialized': marker().exists(),
-            'address':config.get('LAN_ADDRESS',''), 'admin_port':int(config.get('ADMIN_PORT',8089)),
+            'address':'127.0.0.1' if config.get('NETWORK_MODE') == 'local' else config.get('LAN_ADDRESS',''), 'admin_port':int(config.get('ADMIN_PORT',8089)),
             'project':config.get('COMPOSE_PROJECT_NAME','mu-lan'), 'state_directory':str(state_home())}
 
 
@@ -276,10 +287,11 @@ def advertised_endpoint(address):
 def doctor():
     docker_ready()
     config=read_config()
+    address = '127.0.0.1' if config.get('NETWORK_MODE') == 'local' else config['LAN_ADDRESS']
     for port in [44406,*range(45901,45907),45980]:
-        with socket.create_connection((config['LAN_ADDRESS'],port),timeout=3): pass
-    endpoint=advertised_endpoint(config['LAN_ADDRESS'])
-    if endpoint[0] != config['LAN_ADDRESS'] or endpoint[1] not in range(45901,45907):
+        with socket.create_connection((address,port),timeout=3): pass
+    endpoint=advertised_endpoint(address)
+    if endpoint[0] != address or endpoint[1] not in range(45901,45907):
         raise ValueError('The connect server advertises an unexpected game endpoint: '+str(endpoint))
     with urllib.request.urlopen('http://127.0.0.1:'+config['ADMIN_PORT']+'/',timeout=5) as response:
         if '/login' not in response.url: raise ValueError('Panel does not require a login.')
@@ -289,14 +301,14 @@ def doctor():
         role=service['Config']['Labels']['com.docker.compose.service']
         for target,bindings in service['NetworkSettings']['Ports'].items():
             for binding in bindings or []:
-                expected='127.0.0.1' if target=='8080/tcp' else config['LAN_ADDRESS']
+                expected='127.0.0.1' if target=='8080/tcp' else address
                 if role!='world' or binding['HostIp'] != expected:
                     raise ValueError('Unexpected published port binding.')
     names=','.join("'"+name+"'" for name in TEST_NAMES)
     active=int(sql('SELECT count(*) FROM data."Account" WHERE "LoginName" IN ('+names+') AND "State"<>4;'))
     if active: raise ValueError('A bundled test login is still enabled.')
-    print('PASS: game ports, LAN redirect, local admin authentication, database isolation and disabled test logins.')
-    print('A second physical player Mac is still needed to verify Wi-Fi isolation, firewall permissions and multiplayer gameplay.')
+    print('PASS: game ports, advertised endpoint, local admin authentication, database isolation and disabled test logins.')
+    if config.get('NETWORK_MODE','lan') == 'lan': print('A second physical player Mac is still needed to verify Wi-Fi isolation, firewall permissions and multiplayer gameplay.')
 
 
 def stop():

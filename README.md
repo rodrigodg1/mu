@@ -47,7 +47,9 @@ A player can also clone this repository and run `./mu client install` or double-
 open "$HOME/Applications/MU Player.app"
 ```
 
-In **MU Player**, enter the host's LAN IP or Bonjour name. Select **Jogar**, choose **Valhalla → Server 0**, and sign in with the game account created by the host. On the host Mac, also use its LAN address, not `127.0.0.1`. If macOS asks, allow the game's connection to the local network.
+For this Mac only, run `./mu server configure --mode local` and `./mu server start`, then enter `127.0.0.1` in **MU Player**. The game ports are restricted to this Mac. Select **Jogar**, choose **Valhalla → Server 0**, and sign in with a game account created by the host.
+
+To play with friends on a private network, run `./mu server configure --mode lan --address HOST_LAN_IP` and `./mu server start`. All players, including the host, enter that LAN address in MU Player. The two modes use the same database; changing modes does not create a new world. If macOS asks, allow the game's connection to the local network.
 
 ### Mac compatibility
 
@@ -63,7 +65,7 @@ A source build targets the major macOS version of the machine which builds it. A
 ## Play on the same network
 
 - Connect the host and players to the same private LAN. Guest Wi-Fi or access-point client isolation can prevent connections even when all Macs have internet access.
-- Keep Docker Desktop and the world running on the host. The game uses TCP **44406**, **45901–45906**, and **45980**, bound only to the configured private address. The connect server sends that same address to players after server selection.
+- In LAN mode, keep Docker Desktop and the world running on the host. The game uses TCP **44406**, **45901–45906**, and **45980**, bound only to the configured private address. The connect server sends that same address to players after server selection. Local mode binds and advertises `127.0.0.1` instead.
 - Keep the admin panel on host loopback **8089**. PostgreSQL has no published host port. Friends need neither port nor password for the panel/database.
 - Allow the host/game through macOS's local-network/firewall prompts if required. Do not disable the firewall globally or forward these ports on the router for this LAN setup.
 - A DHCP reservation on the router keeps the host address stable. After an address change, run `./mu server configure --address NEW_HOST_LAN_IP`, then `./mu server start`, and tell players the new address.

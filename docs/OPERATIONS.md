@@ -10,7 +10,7 @@ The `mu` entry point disables Python bytecode writes. Running the bundled helper
 
 Normal starts include the [visual item editor](VISUAL_EDITOR.md), built as a Docker overlay with only a replacement Shared panel assembly. Its source archive and SDK image are pinned; generated contexts remain outside Git. `MU_VISUAL_EDITOR=0 ./mu server start` selects the original pinned panel for that start.
 
-`./mu server init --address HOST_LAN_IP` generates the private configuration on a new host. It starts only the database and loopback panel while OpenMU initializes, stops the world, disables the upstream test accounts, then records successful preparation. `./mu server start` includes `server/compose.lan.yaml` only after that step, publishing game ports on the configured private address.
+`./mu server init --mode local` creates a local-only world without requiring a LAN address. For LAN play, use `./mu server init --mode lan --address HOST_LAN_IP`. Initialization starts only the database and loopback panel while OpenMU initializes, stops the world, disables the upstream test accounts, then records successful preparation. Existing installations default to LAN mode. Run `./mu server configure --mode local` followed by `./mu server start` to bind and advertise only `127.0.0.1`. Run `./mu server configure --mode lan --address HOST_LAN_IP` followed by `./mu server start` to bind and advertise the private LAN address. Both modes use the same database and switching modes restarts the world.
 
 `./mu server stop` stops the world and database while retaining data. `./mu server down` removes containers and the private bridge but retains the database/key/log volumes. Docker Desktop can later recreate the containers from this checkout and the external config.
 
@@ -22,7 +22,7 @@ For a changed DHCP address:
 ./mu server doctor
 ```
 
-The world advertises that address in its game-server redirect, not localhost. Players update the address in MU Player. A fixed DHCP reservation avoids repeated changes. An incorrect address can cause a Docker bind error or a disconnect after server selection.
+In LAN mode the world advertises the LAN address in its game-server redirect. Players, including the host, use that address in MU Player. In local mode use `127.0.0.1`. A fixed DHCP reservation avoids repeated LAN address changes. An incorrect address can cause a Docker bind error or a disconnect after server selection.
 
 Default private state is `~/Library/Application Support/MU LAN/`. `server/config.env` contains the project name, address, unused Docker subnet, panel port and two random credentials. Only its owner can read the file. The database password in that file must continue to match PostgreSQL's existing `postgres` role. Recreating the config file is not a database-password reset.
 

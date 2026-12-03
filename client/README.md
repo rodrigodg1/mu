@@ -7,7 +7,7 @@ This directory contains the independent macOS player launcher, its initial publi
 1. Ask the host for the generated `MU-Player-macos-ARCH-OSplus.zip` file and the LAN address.
 2. Check that the architecture and minimum macOS version match your Mac. The host can make separate ARM and Intel builds.
 3. Extract the ZIP, put **MU Player.app** in `~/Applications`, and open it. Ad hoc signing is used, not Apple notarization. macOS may require you to approve an app from a developer you trust through **System Settings → Privacy & Security**.
-4. Enter the host address, choose **Jogar**, select **Valhalla → Server 0**, and use your own game account. Allow local-network access if macOS requests it.
+4. Enter `127.0.0.1` when the world is in local mode on this Mac, or the host's LAN address when it is in LAN mode. Choose **Jogar**, select **Valhalla → Server 0**, and use your own game account. Allow local-network access if macOS requests it.
 
 The package includes the game runtime, data, non-system libraries and available library notices. It has no Docker/server module or host credential. No development tools or Homebrew are required to run a compatible ready package. Keep any game password in the game's own login interface; the player launcher saves only the server address in macOS preferences.
 

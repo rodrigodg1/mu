@@ -19,6 +19,7 @@ def main():
         p.add_argument('--address')
         p.add_argument('--project')
         p.add_argument('--admin-port',type=int)
+        p.add_argument('--mode',choices=('local','lan'))
     for name in ('start','stop','down','status','info','doctor','backup','credentials','logs','admin'):
         host.add_parser(name)
     p=host.add_parser('erase');p.add_argument('--confirm-project',required=True)
@@ -40,10 +41,10 @@ def main():
         elif args.action=='play': client.play(args.server)
         return
     action=args.action
-    if action=='init': server.initialize(args.address,args.project,args.admin_port)
+    if action=='init': server.initialize(args.address,args.project,args.admin_port,args.mode)
     elif action=='configure':
-        server.configure(args.address,args.project,args.admin_port)
-        print('Configuration saved outside Git. Restart the world to use a changed LAN address.')
+        server.configure(args.address,args.project,args.admin_port,args.mode)
+        print('Configuration saved outside Git. Restart the world to apply network changes.')
     elif action=='start': server.start()
     elif action=='stop': server.stop()
     elif action=='down': server.down()

@@ -96,6 +96,25 @@ class CoreTests(unittest.TestCase):
             self.assertNotIn(str(common.ROOT/'server/compose.visual.yaml'),execute.call_args.args[0])
             server.editor.prepare.assert_not_called()
 
+    def test_local_mode_uses_only_loopback_game_override(self):
+        common.write_config({'COMPOSE_PROJECT_NAME':'mu-test','NETWORK_MODE':'local'})
+        common.atomic_private(server.marker(),'1\n')
+        with patch.object(server,'run') as execute:
+            server.compose('up','-d')
+            command=execute.call_args.args[0]
+            self.assertIn(str(common.ROOT/'server/compose.local.yaml'),command)
+            self.assertNotIn(str(common.ROOT/'server/compose.lan.yaml'),command)
+        local=(common.ROOT/'server/compose.local.yaml').read_text()
+        self.assertIn('-resolveIP:127.0.0.1',local)
+        for port in ('44406','45901-45906','45980'):
+            self.assertIn('127.0.0.1:'+port+':'+port,local)
+
+    def test_new_local_configuration_does_not_need_a_lan_address(self):
+        with patch.object(server,'docker_ready'),patch.object(server,'choose_subnet',return_value='10.254.200.0/24'),patch.object(server,'detect_address',side_effect=AssertionError('LAN detection is unnecessary')):
+            config=server.configure(project='mu-test',mode='local')
+        self.assertEqual(config['NETWORK_MODE'],'local')
+        self.assertEqual(config['LAN_ADDRESS'],'127.0.0.1')
+
     def test_hardening_happens_before_marker_and_lan_exposure(self):
         events=[]
         with patch.object(server,'configure'),patch.object(server,'wait_panel'),patch.object(server,'compose',side_effect=lambda *a,**k:events.append((a,k))),patch.object(server,'harden',side_effect=lambda:events.append(('harden',server.marker().exists()))):

@@ -284,7 +284,8 @@ def package():
 def play(address=None):
     if not app_path().exists(): raise ValueError('Install the player first: ./mu client install')
     args=['open',app_path()]
-    address=address or read_config(False).get('LAN_ADDRESS')
+    config = read_config(False)
+    address=address or ('127.0.0.1' if config.get('NETWORK_MODE') == 'local' else config.get('LAN_ADDRESS'))
     if address: args=['open','-n',app_path(),'--args','--server',player_host(address)]
     run(args)
 
@@ -299,7 +300,7 @@ def build_host():
     helper.mkdir(parents=True)
     for name in ('mu','versions.json','LICENSE','THIRD_PARTY.md',
                  'tools/common.py','tools/server.py','tools/mu.py','tools/client.py','tools/editor.py',
-                 'scripts/control.sh','server/compose.yaml','server/compose.lan.yaml',
+                 'scripts/control.sh','server/compose.yaml','server/compose.lan.yaml','server/compose.local.yaml',
                  'server/compose.visual.yaml','server/disable-test-accounts.sql'):
         (helper/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/name,helper/name)
