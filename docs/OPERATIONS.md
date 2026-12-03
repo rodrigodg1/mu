@@ -8,6 +8,8 @@ The `mu` entry point disables Python bytecode writes. Running the bundled helper
 
 ## Start, stop and change the address
 
+Normal starts include the [visual item editor](VISUAL_EDITOR.md), built as a Docker overlay with only a replacement Shared panel assembly. Its source archive and SDK image are pinned; generated contexts remain outside Git. `MU_VISUAL_EDITOR=0 ./mu server start` selects the original pinned panel for that start.
+
 `./mu server init --address HOST_LAN_IP` generates the private configuration on a new host. It starts only the database and loopback panel while OpenMU initializes, stops the world, disables the upstream test accounts, then records successful preparation. `./mu server start` includes `server/compose.lan.yaml` only after that step, publishing game ports on the configured private address.
 
 `./mu server stop` stops the world and database while retaining data. `./mu server down` removes containers and the private bridge but retains the database/key/log volumes. Docker Desktop can later recreate the containers from this checkout and the external config.

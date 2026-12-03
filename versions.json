@@ -51,5 +51,12 @@
       "sha256": "d11374b84a9782d88a6f33409c564e92e172a3fb8658eb09aa297063c8271e61",
       "minimum_macos_major": 26
     }
-  ]
+  ],
+  "editor_source": {
+    "name": "OpenMU-v0.10.1-source.tar.gz",
+    "commit": "dd4352811c0a55ae8855d8df9784f53112c22231",
+    "url": "https://codeload.github.com/MUnique/OpenMU/tar.gz/dd4352811c0a55ae8855d8df9784f53112c22231",
+    "sha256": "5d9fd70b5f6c5dbe8927f5f878aaeb2317366a516a074fc9fcbe0f8c06137c2e",
+    "bytes": 52256296
+  }
 }

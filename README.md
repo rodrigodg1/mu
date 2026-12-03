@@ -72,6 +72,8 @@ Run `./mu server doctor` on the host. It tests game ports, checks the connect-se
 
 ## Administration and data
 
+The panel includes a **Catálogo visual · Itens e conjuntos** beside each inventory or vault. Browse image cards by category, preview a complete armor set, choose its level/Luck/Excellent options, then add it to free grid space. Existing item editors use checkboxes and lists for the supported options. See the [visual editor guide](docs/VISUAL_EDITOR.md) for the save workflow and limits.
+
 Use **Accounts → Edit → Characters** to create or edit characters. Expand a character's **Attributes** to change its Level, strength, agility, vitality or energy. Experience and level points are separate fields. Use the character's inventory grid to create/edit items, or the account's **Vault** grid for shared storage, then **Save**. A new account's vault may be created when its character first opens a warehouse NPC.
 
 Log the game account out before editing it; the game server can overwrite stored changes with its online in-memory account. A generic editor can need a saved-data refresh after creating an object. Editing levels/classes does not automatically complete advancement quests or grant skills. See [administration details](docs/ADMINISTRATION.md).

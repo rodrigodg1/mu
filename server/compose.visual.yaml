@@ -1,0 +1,8 @@
+services:
+  world:
+    image: ${MU_WORLD_IMAGE:?Use ./mu server start}
+    pull_policy: build
+    build:
+      context: ${MU_EDITOR_CONTEXT:?Use ./mu server start}
+      args:
+        WORLD_IMAGE: munique/openmu@sha256:9df9ec309e6ae3dbeab1695f9923e6890c847db7ec8d4deb888927921599d3ab

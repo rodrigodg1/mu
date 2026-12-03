@@ -298,11 +298,14 @@ def build_host():
     helper=staging/'Contents/Resources/Host'
     helper.mkdir(parents=True)
     for name in ('mu','versions.json','LICENSE','THIRD_PARTY.md',
-                 'tools/common.py','tools/server.py','tools/mu.py','tools/client.py',
+                 'tools/common.py','tools/server.py','tools/mu.py','tools/client.py','tools/editor.py',
                  'scripts/control.sh','server/compose.yaml','server/compose.lan.yaml',
-                 'server/disable-test-accounts.sql'):
+                 'server/compose.visual.yaml','server/disable-test-accounts.sql'):
         (helper/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/name,helper/name)
+    for name in ('Dockerfile','Shared.csproj','ItemCatalog.razor','CatalogChoice.cs','CatalogPlacement.cs','CatalogItemFactory.cs','CatalogOptionField.razor','patch.py','Tests.csproj','PlacementTests.cs'):
+        target=helper/'server/editor'/name;target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(ROOT/'server/editor'/name,target)
     build_launcher(staging,role='host',architectures=['arm64','x86_64'])
     previous=ROOT/'dist/MU Host.previous.app'
     if previous.exists(): shutil.rmtree(previous)

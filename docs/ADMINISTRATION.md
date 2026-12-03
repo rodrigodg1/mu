@@ -13,6 +13,8 @@ The deployment disables the upstream reserved test logins (`test0`–`test9`, `t
 
 ## Levels and items
 
+For image cards, complete armor bundles and option lists, use the [visual editor workflow](VISUAL_EDITOR.md). It is available beside both inventory and vault grids. Additions remain pending until the page's **Save** button is used.
+
 Log the account out before saving edits. OpenMU keeps an online account in memory and may overwrite a stored change when that account is saved.
 
 - **Level/statistics:** open the character and expand **Attributes**. Open **Edit** beside **Level**, change **Value** and save. Strength, agility, vitality, energy and other attributes are separate entries.

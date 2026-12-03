@@ -13,9 +13,9 @@ Date: 2026-12-03, Australia/Brisbane. Local checks used an Apple M4 Pro Mac with
 - Built a player-only ZIP outside Git, with no host module or server configuration. The package contains public third-party notices and the repository's MIT license. The initial config disables saved game credentials.
 - Extracted that player ZIP into a separate temporary location and passed complete strict signature verification there. The installed player also retained a valid signature after opening the native game.
 - Built the host launcher for both ARM64 and x86_64 with `lipo`, using the same source and no embedded machine path or credential.
-- Passed 14 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation and credential/artifact detection. The path checks also reject other Git checkouts, symlinks and app bundles when the helper has been relocated.
+- Passed 15 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation, visual-editor opt-out and credential/artifact detection. The path checks also reject other Git checkouts, symlinks and app bundles when the helper has been relocated.
 - Passed source auditing and Gitleaks 8.30.1 with no detected credentials. The source audit also compares public files with actual local host passwords without printing those values. Private state, exports and caches are outside the repository, not merely ignored files in it.
-- Extracted the committed source into a fresh temporary checkout, used separate external state/cache/application roots, and passed the CLI help and all 14 unit checks without the previous Desktop installation.
+- Extracted the Git source tree into a fresh temporary checkout, used separate external state/cache/application roots, and passed the CLI help and all 15 unit checks without the previous Desktop installation.
 - Opened the independent player launcher, entered the host's LAN address and launched its bundled native game. The game window opened. This check does not establish an authenticated multiplayer session.
 - Moved the host app outside the checkout to Applications, ran its bundled LAN doctor and opened the panel's login page through the native window. The app includes only an explicit list of public helpers; Python bytecode writes are disabled by its entry point so running them does not modify the signed bundle.
 
@@ -34,6 +34,19 @@ Full client source builds passed at fccd5e4 with .NET SDK 10.0.404:
 | Intel / macOS 15 | x86_64 | 15 | [Passed](https://github.com/rodrigodg1/mu/actions/runs/47020244000) |
 
 Both builds compiled MuMain and its native .NET library, assembled the matching data and non-system libraries, installed the player and reported `built_from_source: true`. The installer supplies a temporary path without spaces to the persistent NuGet cache because the .NET native linker splits package paths at spaces. Both successful builds exercised this workaround. These were build/packaging checks; interactive gameplay on those runners was not tested.
+
+## Visual item editor checks
+
+On the same local Mac, built the Shared UI overlay with the pinned .NET SDK inside Docker, retaining the installed assembly version 0.10.1.0. The build ran C# checks against the base image's real model assemblies for five-piece placement, occupied cells, inventory/vault boundaries, enabled extensions, full-storage rejection without partial mutation, and level/Luck/Excellent links surviving a reopened editor model.
+
+Created a disposable Docker world with its own database, keys and loopback-only test panel. Its initialized configuration exposed 694 item definitions and 57 armor bundles in the catalog. Through the real browser UI:
+
+- Selected and previewed five Dark Master pieces, added them to a vault at +13 with Luck and all six configured Excellent options, saved the account and reloaded. All five pieces and options remained.
+- Tried the same selection in a full character inventory. The editor reported insufficient room and added no pieces.
+- Created a separate test character with an empty inventory, added five pieces at +9, chose a Harmony option from its list and one Excellent checkbox for the boots, saved and reloaded. All five pieces remained; the boots retained both option links.
+- Inspected the rendered catalog, image previews, selected cards and inventory grid together. No manual item-name entry was needed for these additions.
+
+These writes used only disposable fixture accounts. The operator's world was backed up before applying the overlay. The extension changes only the Shared UI assembly and notices; it introduces no database migration or client update. See [VISUAL_EDITOR.md](VISUAL_EDITOR.md) for repeatable manual steps and remaining editor limits. The normal Docker CI procedure builds and tests the overlay too.
 
 ## Repeat the checks
 

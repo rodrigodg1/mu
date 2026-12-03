@@ -21,9 +21,11 @@ class CoreTests(unittest.TestCase):
         self.state=Path(self.directory.name)
         self.environment=patch.dict(os.environ,{'MU_STATE_HOME':str(self.state/'private')})
         self.environment.start()
+        self.editor_prepare=patch.object(server.editor,'prepare');self.editor_prepare.start()
 
     def tearDown(self):
         self.environment.stop()
+        self.editor_prepare.stop()
         self.directory.cleanup()
 
     def test_lan_address_rejects_public_loopback_and_wildcard(self):
@@ -86,6 +88,13 @@ class CoreTests(unittest.TestCase):
             common.atomic_private(server.marker(),'1\n')
             server.compose('up','-d')
             self.assertIn(str(common.ROOT/'server/compose.lan.yaml'),execute.call_args.args[0])
+
+    def test_visual_editor_can_be_disabled_without_preparing_sources(self):
+        common.write_config({'COMPOSE_PROJECT_NAME':'mu-test'})
+        with patch.dict(os.environ,{'MU_VISUAL_EDITOR':'0'}),patch.object(server,'run') as execute:
+            server.compose('up','-d',lan=False)
+            self.assertNotIn(str(common.ROOT/'server/compose.visual.yaml'),execute.call_args.args[0])
+            server.editor.prepare.assert_not_called()
 
     def test_hardening_happens_before_marker_and_lan_exposure(self):
         events=[]

@@ -1,0 +1,41 @@
+@using System.Linq.Expressions
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.Shared.Services
+@typeparam TObject where TObject : class
+@inject ILookupController Lookup
+
+<label class="mb-3 d-block">@Caption
+    <select class="form-select" value="@SelectedIndex" @onchange="Choose">
+        <option value="-1">Sem opção</option>
+        @for (int i = 0; i < _options.Length; i++) { <option value="@i">@CaptionFactory(_options[i])</option> }
+    </select>
+</label>
+
+@code {
+    [CascadingParameter] public IContext PersistenceContext { get; set; } = null!;
+    [CascadingParameter] public EditContext? EditContext { get; set; }
+    [Parameter] public TObject? Value { get; set; }
+    [Parameter] public EventCallback<TObject?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<TObject?>>? ValueExpression { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public Func<TObject, string> CaptionFactory { get; set; } = item => item.ToString() ?? "";
+    [Parameter] public ILookupController? ExplicitLookupController { get; set; }
+    private TObject[] _options = Array.Empty<TObject>();
+    private int SelectedIndex => Value is null ? -1 : Array.IndexOf(_options, Value);
+    private string Caption => Label ?? (ValueExpression?.Body as MemberExpression)?.Member.Name switch
+    {
+        "AncientSet" => "Conjunto Ancient",
+        "NormalOption" => "Opção adicional",
+        "HarmonyOption" => "Opção Harmony",
+        "SocketBonusOption" => "Bônus de sockets",
+        "FenrirOption" => "Opção Fenrir",
+        _ => Label ?? "Opção"
+    };
+    protected override async Task OnParametersSetAsync() => _options = (await (ExplicitLookupController ?? Lookup).GetSuggestionsAsync<TObject>("", PersistenceContext)).ToArray();
+    private async Task Choose(ChangeEventArgs args)
+    {
+        var index = int.TryParse(args.Value?.ToString(), out var parsed) ? parsed : -1;
+        await ValueChanged.InvokeAsync(index >= 0 && index < _options.Length ? _options[index] : null);
+        if (ValueExpression is not null) EditContext?.NotifyFieldChanged(FieldIdentifier.Create(ValueExpression));
+    }
+}

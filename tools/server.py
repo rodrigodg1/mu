@@ -12,6 +12,7 @@ import struct
 import subprocess
 import time
 import urllib.request
+import editor
 from common import (ROOT, LOCK, atomic_private, config_path, docker_ready, lan_address,
                     private_dir, read_config, run, sha256, state_home, write_config)
 
@@ -24,13 +25,17 @@ def marker():
 
 
 def compose(*arguments, lan=None, capture=False, data=None, check=True):
+    visual = os.environ.get('MU_VISUAL_EDITOR','1') != '0'
+    if visual and arguments and arguments[0] == 'up': editor.prepare()
     config = read_config()
     args = ['docker','compose','--project-name',config['COMPOSE_PROJECT_NAME'],
             '--env-file',str(config_path()),'-f',str(ROOT/'server/compose.yaml')]
+    if visual: args += ['-f',str(ROOT/'server/compose.visual.yaml')]
     use_lan = lan if lan is not None else marker().exists()
     if use_lan:
         args += ['-f', str(ROOT/'server/compose.lan.yaml')]
-    return run(args + list(arguments), capture=capture, data=data, check=check)
+    environment=dict(os.environ,**(editor.configuration() if visual else {}))
+    return run(args + list(arguments), capture=capture, data=data, check=check,env=environment)
 
 
 def sql(query, database='openmu'):

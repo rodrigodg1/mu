@@ -1,0 +1,108 @@
+@using MUnique.OpenMU.DataModel.Configuration.Items
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.Shared.Services
+@inject ILookupController Lookup
+
+<details class="mu-catalog" open="@(!PickOnly || CurrentDefinition is null)">
+    <summary>Catálogo visual · @(PickOnly ? "Trocar item" : "Itens e conjuntos")</summary>
+    <p>Escolha pelas imagens. Revise a seleção antes de adicionar à grade.</p>
+    @if (_items is null)
+    {
+        <p role="status">Carregando itens…</p>
+    }
+    else
+    {
+        <div class="mu-catalog-toolbar">
+            <input class="form-control" aria-label="Filtrar catálogo" placeholder="Buscar por nome (opcional)" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
+            <select class="form-select" aria-label="Categoria de itens" disabled="@_sets" @bind="_group" @bind:after="ResetPage">
+                <option value="-1">Todas as categorias</option>
+                @for (int g = 0; g < Categories.Length; g++) { <option value="@g">@Categories[g]</option> }
+            </select>
+            @if (!PickOnly)
+            {
+                <label><input type="checkbox" @bind="_sets" @bind:after="ResetPage" /> Conjuntos de armadura</label>
+            }
+        </div>
+        <div class="mu-catalog-cards" aria-label="Catálogo de itens">
+            @foreach (var entry in Entries.Skip(_page * PageSize).Take(PageSize))
+            {
+                <button type="button" class="mu-catalog-card @(_selected == entry.Key ? "chosen" : "")" @onclick="() => Select(entry)" aria-pressed="@(_selected == entry.Key)" title="@entry.Name">
+                    <span class="mu-catalog-art">
+                        @foreach (var piece in entry.Items.OrderBy(i => Math.Abs(i.Group - 8)).Take(1)) { <img loading="lazy" src="@Image(piece)" alt="@(piece.Name.ToString())" onerror="this.onerror=null;this.src=this.src.replace(/_\d+(_e)?\.png$/, '_0.png');" /> }
+                    </span>
+                    <strong>@entry.Name</strong><small>@(entry.Items.Count > 1 ? $"{entry.Items.Count} peças" : $"{entry.Items[0].Width} × {entry.Items[0].Height}")</small>
+                </button>
+            }
+        </div>
+        <div class="mu-catalog-pages">
+            <button type="button" class="btn btn-outline-secondary" disabled="@(_page == 0)" @onclick="() => _page--">Anterior</button>
+            <span>@Entries.Count resultados · página @(_page + 1) de @Math.Max(1, (Entries.Count + PageSize - 1) / PageSize)</span>
+            <button type="button" class="btn btn-outline-secondary" disabled="@((_page + 1) * PageSize >= Entries.Count)" @onclick="() => _page++">Próxima</button>
+        </div>
+        @if (_choice is { } choice)
+        {
+            <section class="mu-catalog-preview" aria-label="Prévia da seleção">
+                <h5>@choice.Name</h5>
+                <div class="mu-catalog-pieces">
+                    @foreach (var piece in choice.Items) { <div><img src="@Image(piece)" alt="@(piece.Name.ToString())" /><span>@piece.Name.ToString()</span><small>@piece.Width × @piece.Height casas</small></div> }
+                </div>
+                @if (!PickOnly)
+                {
+                    <div class="mu-catalog-toolbar">
+                        <label>Nível <input type="number" class="form-control" min="0" max="15" @bind="_level" @bind:event="oninput" /></label>
+                        <label><input type="checkbox" @bind="_luck" /> Luck, quando permitido</label>
+                        <label><input type="checkbox" @bind="_skill" /> Skill, quando permitido</label>
+                        <label><input type="checkbox" @bind="_excellent" /> Todas as opções Excellent permitidas</label>
+                    </div>
+                }
+                @if (!PickOnly) { <p>Prévia +@Math.Clamp(_level, 0, 15) · Nível e opções respeitam os limites de cada peça.</p> }
+                <button type="button" class="btn btn-primary" @onclick="Choose">@(PickOnly ? "Usar este item" : "Adicionar seleção à grade")</button>
+                <p class="mu-catalog-note">@(PickOnly ? "As opções disponíveis aparecem abaixo após selecionar." : "Saia da conta no jogo antes de editar. Esta etapa prepara os itens. Salve o personagem ou a conta para gravar. Nenhum item existente será substituído.")</p>
+            </section>
+        }
+    }
+</details>
+<style>
+.mu-catalog{border:1px solid #b6a47a;border-radius:10px;padding:16px;margin-bottom:18px;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#222)}
+.mu-catalog summary{font-weight:700;font-size:1.1rem;cursor:pointer}.mu-catalog p{margin:10px 0;font-size:.9rem}.mu-catalog-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}.mu-catalog-toolbar>.form-control{flex:2;min-width:160px}.mu-catalog-toolbar>.form-select{flex:1;min-width:150px}.mu-catalog-toolbar label{font-size:.88rem}.mu-catalog-toolbar input[type=number]{width:80px}
+.mu-catalog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:460px;overflow:auto;padding:4px}.mu-catalog-card{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #797c85;border-radius:7px;background:#191d28;color:#f0eee7;padding:10px 6px;cursor:pointer;min-height:136px}.mu-catalog-card:hover,.mu-catalog-card:focus-visible{border-color:#efd48e;outline:2px solid #d4b46b}.mu-catalog-card.chosen{border-color:#efd48e;box-shadow:inset 0 0 0 2px #d4b46b}.mu-catalog-art{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:70px;gap:2px}.mu-catalog-art img{max-width:65px;max-height:76px;object-fit:contain}.mu-catalog-card strong{font-size:.8rem;line-height:1.2}.mu-catalog-card small{font-size:.75rem;color:#ccc}.mu-catalog-pages{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.8rem;margin-top:12px}.mu-catalog-preview{border-top:1px solid #aaa;padding-top:14px;margin-top:14px}.mu-catalog-pieces{display:flex;gap:12px;flex-wrap:wrap}.mu-catalog-pieces>div{display:flex;flex-direction:column;align-items:center;gap:5px;max-width:115px;text-align:center;font-size:.85rem}.mu-catalog-pieces img{height:96px;max-width:100px;object-fit:contain;background:#191d28;padding:6px;border-radius:6px}.mu-catalog-note{opacity:.85}.mu-option-list{display:grid;gap:8px;padding:12px;border:1px solid #888;border-radius:6px;margin-bottom:16px}
+</style>
+
+@code {
+    [CascadingParameter] public IContext PersistenceContext { get; set; } = null!;
+    [Parameter] public bool PickOnly { get; set; }
+    [Parameter] public ItemDefinition? CurrentDefinition { get; set; }
+    [Parameter] public EventCallback<CatalogChoice> OnChoose { get; set; }
+    private const int PageSize = 36;
+    private static readonly string[] Categories = { "Espadas", "Machados", "Maças e cetros", "Lanças", "Arcos e bestas", "Cajados", "Escudos", "Elmos", "Armaduras", "Calças", "Luvas", "Botas", "Asas e skills", "Acessórios e pets", "Joias e consumíveis", "Pergaminhos" };
+    private List<ItemDefinition>? _items;
+    private string _query = "";
+    private int _group = -1, _page, _level;
+    private bool _sets, _luck, _skill, _excellent;
+    private string? _selected;
+    private CatalogEntry? _choice;
+    protected override async Task OnInitializedAsync() => _items = (await Lookup.GetSuggestionsAsync<ItemDefinition>("", PersistenceContext)).OrderBy(i => i.Group).ThenBy(i => i.Number).ToList();
+    private void ResetPage() { _page = 0; }
+    private List<CatalogEntry> Entries
+    {
+        get
+        {
+            var items = _items ?? new();
+            IEnumerable<CatalogEntry> entries = _sets
+                ? items.Where(i => i.Group >= 7 && i.Group <= 11).GroupBy(i => i.Number).Where(g => g.Select(i => i.Group).Distinct().Count() >= 3).Select(g => new CatalogEntry($"set-{g.Key}", g.OrderBy(i => Math.Abs(i.Group - 8)).First().Name.ToString() ?? $"Set {g.Key}", g.OrderBy(i => i.Group).ToList()))
+                : items.Where(i => _group < 0 || i.Group == _group).Select(i => new CatalogEntry($"{i.Group}-{i.Number}-{i.GetHashCode()}", i.Name.ToString() ?? $"{i.Group}:{i.Number}", new() { i }));
+            return entries.Where(e => string.IsNullOrWhiteSpace(_query) || e.Items.Any(i => (i.Name.ToString() ?? "").Contains(_query, StringComparison.OrdinalIgnoreCase))).ToList();
+        }
+    }
+    private string Image(ItemDefinition item)
+    {
+        var level = Math.Clamp(_level, 0, Math.Min(15, (int)item.MaximumItemLevel));
+        int[] effects = { 0, 0, 0, 3, 3, 5, 5, 7, 7, 9, 9, 11, 11, 13, 13, 15 };
+        var effect = item.Group < 12 ? effects[level] : 0;
+        var suffix = _excellent && item.Group < 12 ? "_e" : "";
+        return $"_content/MUnique.OpenMU.Web.ItemEditor/img/items/item_{item.Group}_{item.Number}_{effect}{suffix}.png";
+    }
+    private void Select(CatalogEntry entry) { _selected = entry.Key; _choice = entry; }
+    private async Task Choose() { if (_choice is { } entry) await OnChoose.InvokeAsync(new(entry.Items, (byte)Math.Clamp(_level, 0, 15), _luck, _skill, _excellent)); }
+    private sealed record CatalogEntry(string Key, string Name, List<ItemDefinition> Items);
+}

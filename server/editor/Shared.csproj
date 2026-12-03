@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.10.1</Version>
+    <AssemblyVersion>0.10.1.0</AssemblyVersion>
+    <AssemblyName>MUnique.OpenMU.Web.Shared</AssemblyName>
+    <RootNamespace>MUnique.OpenMU.Web.Shared</RootNamespace>
+    <StaticWebAssetBasePath>_content/MUnique.OpenMU.Web.Shared</StaticWebAssetBasePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Text" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="/references/*.dll" Exclude="/references/MUnique.OpenMU.Web.Shared.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
