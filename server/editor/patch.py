@@ -16,6 +16,9 @@ def patch(root):
         shutil.copyfile(here/name,destination/name)
     shutil.copyfile(here/'Shared.csproj',root/'MUnique.OpenMU.Web.Shared.csproj')
     shutil.copyfile(here/'QuickCharacter.razor',root/'Components/Form/QuickCharacter.razor')
+    shutil.copyfile(here/'PanelTheme.razor',root/'Components/PanelTheme.razor')
+    with (root/'Components/ThemeSelector.razor').open('a') as theme:
+        theme.write('\n<PanelTheme />\n')
     replace(root/'Components/Form/AutoForm.razor', '@typeparam T', '@typeparam T\n@inject NavigationManager MuNavigation')
     replace(root/'Components/Form/AutoForm.razor', '<DataAnnotationsValidator />', '<DataAnnotationsValidator />\n        @if (Model is MUnique.OpenMU.DataModel.Entities.Character character) { <QuickCharacter Character="character" /> }')
     replace(root/'Components/Form/AutoFields.cs', '    public string? SearchTerm { get; set; }', '''    public string? SearchTerm { get; set; }

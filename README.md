@@ -78,6 +78,8 @@ The panel includes a **Catálogo visual · Itens e conjuntos** beside each inven
 
 Use **Accounts → Edit → Characters** to create or edit characters. The account and character pages group general data, items, characters or skills, and advanced settings into separate sections. The character's **Edição rápida** groups class, level, resets, attributes, experience and points above the detailed form. Use the character's inventory grid to create/edit items, or the account's **Vault** grid for shared storage, then save. Catalog additions go into the backpack or vault; equip wings in the game if the character meets their requirements. A new account's vault may be created when its character first opens a warehouse NPC.
 
+The authenticated administration panel shares a responsive visual theme across navigation, forms, tables and buttons. The existing theme switch selects light or dark mode.
+
 Log the game account out before editing it; the game server can overwrite stored changes with its online in-memory account. A generic editor can need a saved-data refresh after creating an object. Editing levels/classes does not automatically complete advancement quests or grant skills. See [administration details](docs/ADMINISTRATION.md).
 
 All private state is outside this checkout by default:
