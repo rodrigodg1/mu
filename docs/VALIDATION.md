@@ -11,23 +11,29 @@ Date: 2026-12-03, Australia/Brisbane. Local checks used an Apple M4 Pro Mac with
 - Exercised a complete database/key-ring restore against the destination world, including a recovery backup, and ran the LAN doctor afterwards. The previous world was kept as a recovery copy rather than erased.
 - Installed the Apple Silicon player from the pinned runtime/data and public macOS-26 Homebrew bottles. Compared its imported library symbols with the bundled exports, rewrote external library paths, and signed the inner game and outer player app. No Homebrew installation is required on a recipient of this ready package.
 - Built a player-only ZIP outside Git, with no host module or server configuration. The package contains public third-party notices and the repository's MIT license. The initial config disables saved game credentials.
+- Extracted that player ZIP into a separate temporary location and passed complete strict signature verification there. The installed player also retained a valid signature after opening the native game.
 - Built the host launcher for both ARM64 and x86_64 with `lipo`, using the same source and no embedded machine path or credential.
 - Passed 14 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation and credential/artifact detection. The path checks also reject other Git checkouts, symlinks and app bundles when the helper has been relocated.
 - Passed source auditing and Gitleaks 8.30.1 with no detected credentials. The source audit also compares public files with actual local host passwords without printing those values. Private state, exports and caches are outside the repository, not merely ignored files in it.
-- Extracted the committed source into a fresh temporary checkout, used separate external state/cache/application roots, and passed the CLI help and all 13 unit checks without the previous Desktop installation.
+- Extracted the committed source into a fresh temporary checkout, used separate external state/cache/application roots, and passed the CLI help and all 14 unit checks without the previous Desktop installation.
 - Opened the independent player launcher, entered the host's LAN address and launched its bundled native game. The game window opened. This check does not establish an authenticated multiplayer session.
 - Moved the host app outside the checkout to Applications, ran its bundled LAN doctor and opened the panel's login page through the native window. The app includes only an explicit list of public helpers; Python bytecode writes are disabled by its entry point so running them does not modify the signed bundle.
 
 ## GitHub checks
 
-The [Checks run for d831529](https://github.com/rodrigodg1/mu/actions/runs/47019138573) passed on fresh hosted runners:
+The [Checks run for 446584d](https://github.com/rodrigodg1/mu/actions/runs/47022399311) passed on fresh hosted runners:
 
-- Linux AMD64: source/unit checks and a fresh Docker deployment, including initialization, LAN redirect, private panel, disabled test logins, backup and a temporary database restore with matching counts.
-- Apple Silicon macOS 26 and Intel macOS 15: compiled the host launcher and verified that its executable contains ARM64 and x86_64 architectures.
+- Linux AMD64: 14 unit checks, source auditing and a fresh Docker deployment, including initialization, LAN redirect, private panel, disabled test logins, backup and a temporary database restore with matching counts.
+- Apple Silicon macOS 26 and Intel macOS 15: compiled the host launcher, verified its ARM64/x86_64 architectures, copied the app outside the checkout, ran its bundled CLI and verified the moved bundle's signature afterwards.
 
-The same checks [passed again for fccd5e4](https://github.com/rodrigodg1/mu/actions/runs/47020243404) after the package-path correction.
+Full client source builds passed at fccd5e4 with .NET SDK 10.0.404:
 
-The first full Intel client build reached NativeAOT compilation but failed because the .NET linker split NuGet paths at spaces. The installer now supplies a temporary path without spaces to the same external package cache. The full build must be repeated before that fix is described as validated.
+| Hosted runner | Generated architecture | Manifest minimum macOS | Build, installation and strict signature check |
+| --- | --- | --- | --- |
+| Apple Silicon / macOS 26 | ARM64 | 26 | [Passed](https://github.com/rodrigodg1/mu/actions/runs/47020802465) |
+| Intel / macOS 15 | x86_64 | 15 | [Passed](https://github.com/rodrigodg1/mu/actions/runs/47020244000) |
+
+Both builds compiled MuMain and its native .NET library, assembled the matching data and non-system libraries, installed the player and reported `built_from_source: true`. The installer supplies a temporary path without spaces to the persistent NuGet cache because the .NET native linker splits package paths at spaces. Both successful builds exercised this workaround. These were build/packaging checks; interactive gameplay on those runners was not tested.
 
 ## Repeat the checks
 
@@ -47,7 +53,7 @@ The manually dispatched **Native client build** workflow tests the full source-b
 ## Remaining coverage limits
 
 - A second physical Mac and a real multiplayer session were not available for automated testing. Host-side redirect/port tests cannot establish the behavior of a particular Wi-Fi guest network, access-point isolation, firewall or local-network privacy prompt on a friend's Mac.
-- The downloaded runtime and library bottles target ARM64/macOS 26+. The package manifest records its actual minimum. Intel and older supported macOS use the source-build path; full build and runtime coverage for those configurations is recorded separately from the tested ARM download path. No claim is made for every historical macOS release.
+- The downloaded runtime and library bottles target ARM64/macOS 26+. Intel source building/packaging passed on macOS 15, and ARM source building/packaging passed on macOS 26. Runtime on Intel or older macOS was not tested. macOS 14 and ARM macOS 15 source builds remain unverified; no claim is made for every historical macOS release.
 - The source-build toolchain includes external Homebrew packages. Their versions can vary by supported Mac/OS; the MuMain commit, runtime/data inputs, ARM runtime libraries and Docker artifacts are pinned in `versions.json`.
 - The matching data release lacks sounds/music. There is no exhaustive test of every class, map, monster, skill, event, combat behavior or balance rule.
 - The panel is a generic editor. Online game accounts must be logged out before editing saved data. Creating an object can require refreshing its saved-data context before editing it.

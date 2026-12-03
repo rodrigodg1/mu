@@ -28,7 +28,7 @@ The result is installed outside Git at `~/Applications/MU Player.app`. Caches ar
 
 ## Build on Intel or another supported macOS version
 
-The upstream macOS target selects `osx-x64` for Intel and `osx-arm64` for Apple Silicon. This repository provides a native source-build path; compatibility is limited to the SDK, compiler, libraries, OS and hardware used for that build. See `docs/VALIDATION.md` for what was actually exercised. macOS 14+ is the toolchain target range, not a claim that every combination was tested.
+The upstream macOS target selects `osx-x64` for Intel and `osx-arm64` for Apple Silicon. Full source builds, installation and strict signature checks passed on Intel/macOS 15 and Apple Silicon/macOS 26 hosted runners with .NET SDK 10.0.404. The generated packages require macOS 15 and 26, respectively. Interactive gameplay on those runners was not tested; see the [validation record](../docs/VALIDATION.md). Compatibility is limited to the SDK, compiler, libraries, OS and hardware used for a build. macOS 14+ is the toolchain target range, not a claim that every combination was tested.
 
 Install Command Line Tools, Homebrew and a **.NET 10 SDK**. The documented SDK for the CI build is **10.0.404**; Microsoft's [macOS .NET installation guide](https://learn.microsoft.com/dotnet/core/install/macos) provides SDK downloads. Then:
 

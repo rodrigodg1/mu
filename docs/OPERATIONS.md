@@ -59,4 +59,6 @@ The project name must exactly match the configured name. This command creates a 
 
 If the Docker default address pools are full, initialization selects a non-overlapping private `/24` for this project from existing network information. It does not delete existing networks. Use a separate external `MU_STATE_HOME` and project name for an isolated test deployment; two worlds cannot bind the same game ports on the same host address simultaneously.
 
+The host's operating-system account, Docker daemon and operator are trusted. Docker administrators can inspect container configuration and world data; the loopback panel binding does not isolate the operator from privileged users of the host.
+
 The setup is for a trusted LAN. Internet hosting, router port forwarding, external admin access, HTTPS/game-transport encryption and protection against hostile network peers are outside this deployment's validation.

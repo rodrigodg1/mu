@@ -53,9 +53,9 @@ In **MU Player**, enter the host's LAN IP or Bonjour name. Select **Jogar**, cho
 
 | Computer | Client path | Status |
 | --- | --- | --- |
-| Apple Silicon, macOS 26+ | Download the pinned ready runtime; install/package it | Exercised on Apple M4 Pro / macOS 27.0.1 |
-| Intel, macOS 14+ with a compatible .NET 10 SDK and Homebrew toolchain | `./mu client install --build` | Source-build path; see current validation report for actual build coverage |
-| Apple Silicon, macOS 14–15 | `./mu client install --build` | Source-build path; runtime on these OS versions is not verified here |
+| Apple Silicon, macOS 26+ | Download the pinned ready runtime; install/package it | Ready app exercised on M4 Pro / macOS 27.0.1; source build and signing passed on ARM macOS 26 CI |
+| Intel, macOS 15+ | `./mu client install --build` | Full x86_64 build, installation and signing passed on macOS 15 CI; gameplay on Intel is unverified |
+| Intel macOS 14, or Apple Silicon macOS 14–15 | `./mu client install --build` with a compatible SDK/Homebrew toolchain | Build and runtime on these combinations remain unverified |
 | Older macOS | No supported installation provided | Upgrade or use a supported Mac |
 
 A source build targets the major macOS version of the machine which builds it. A packaged runtime is for its recorded architecture and that OS version or newer; an ARM package does not become an Intel package. See [client/README.md](client/README.md) for the exact build prerequisites. This is not a promise of compatibility with every Mac or historical macOS release.
