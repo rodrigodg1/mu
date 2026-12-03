@@ -9,6 +9,7 @@ Start the server with `./mu server start`, then open the administration panel at
 3. Check **Conjuntos de armadura** to browse armor sets. Each card shows a representative piece and the number of included pieces. Select a card to preview every piece and its grid dimensions.
 4. Choose the level and optional Luck, Skill and Excellent settings. The editor applies only the options each definition supports and caps the level at that definition's maximum. Excellent means the configured Excellent options; it does not add Ancient, Harmony or sockets automatically.
 5. Choose **Adicionar seleção à grade**. The editor checks space for the entire selection before creating items. It keeps existing items and equipment slots. A selection which cannot fit adds no pieces. Inventory extensions and the extended vault are used only when enabled for that owner.
+   The selection goes into the backpack or vault, not equipped slots. To display wings on the character, equip them in the game after saving; class, advancement, level and attribute requirements still apply.
 6. Review the grid. Select individual pieces to change their options: Excellent and wing options use checkboxes; Ancient, Harmony, socket and other supported options use lists. **Catálogo visual · Trocar item** lets you choose another definition by its image.
 7. Choose the page's **Save** button to write the character/account. Reload and check the grid before logging into the game. Preparing items in the catalog does not itself save them.
 

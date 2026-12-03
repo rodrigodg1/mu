@@ -16,7 +16,34 @@ def patch(root):
         shutil.copyfile(here/name,destination/name)
     shutil.copyfile(here/'Shared.csproj',root/'MUnique.OpenMU.Web.Shared.csproj')
     shutil.copyfile(here/'QuickCharacter.razor',root/'Components/Form/QuickCharacter.razor')
+    replace(root/'Components/Form/AutoForm.razor', '@typeparam T', '@typeparam T\n@inject NavigationManager MuNavigation')
     replace(root/'Components/Form/AutoForm.razor', '<DataAnnotationsValidator />', '<DataAnnotationsValidator />\n        @if (Model is MUnique.OpenMU.DataModel.Entities.Character character) { <QuickCharacter Character="character" /> }')
+    replace(root/'Components/Form/AutoFields.cs', '    public string? SearchTerm { get; set; }', '''    public string? SearchTerm { get; set; }
+    [Parameter] public string[]? IncludeNames { get; set; }
+    [Parameter] public string[]? ExcludeNames { get; set; }''')
+    replace(root/'Components/Form/AutoFields.cs', '.Where(this.IsMatch)', '''.Where(p => this.IncludeNames is null || this.IncludeNames.Contains(p.Property.Name))
+                    .Where(p => this.ExcludeNames is null || !this.ExcludeNames.Contains(p.Property.Name))
+                    .Where(this.IsMatch)''')
+    replace(root/'Components/Form/AutoForm.razor', '<AutoFields HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" />', '''@if (Model is MUnique.OpenMU.DataModel.Entities.Character || Model is MUnique.OpenMU.DataModel.Entities.Account)
+        {
+            var isCharacter = Model is MUnique.OpenMU.DataModel.Entities.Character;
+            var items = isCharacter ? new[] { "Inventory" } : new[] { "Vault", "IsVaultExtended" };
+            var people = isCharacter ? new[] { "LearnedSkills", "QuestStates", "Attributes", "DropItemGroups" } : new[] { "Characters", "Attributes", "AttributeGrants", "UnlockedCharacterClasses" };
+            var general = isCharacter ? new[] { "Name", "CharacterSlot", "CharacterClass", "CurrentMap", "PositionX", "PositionY", "CharacterStatus" } : new[] { "LoginName", "PasswordHash", "State", "EMail", "LanguageIsoCode", "SecurityCode", "VaultPassword" };
+            var grouped = items.Concat(people).Concat(general).ToArray();
+            <nav class="mu-sections" aria-label="Seções de edição">
+                <a href="@(MuNavigation.Uri.Split('#')[0] + "#mu-general")">Dados gerais</a><a href="@(MuNavigation.Uri.Split('#')[0] + "#mu-items")">@(isCharacter ? "Inventário" : "Baú")</a><a href="@(MuNavigation.Uri.Split('#')[0] + "#mu-people")">@(isCharacter ? "Habilidades e atributos" : "Personagens")</a><a href="@(MuNavigation.Uri.Split('#')[0] + "#mu-advanced")">Avançado</a>
+            </nav>
+            <section class="mu-panel" id="mu-general"><h3>Dados gerais</h3><div class="mu-fields"><AutoFields IncludeNames="general" HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" /></div></section>
+            <section class="mu-panel" id="mu-items"><h3>@(isCharacter ? "Inventário e itens" : "Baú e itens")</h3><AutoFields IncludeNames="items" HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" /></section>
+            <section class="mu-panel" id="mu-people"><h3>@(isCharacter ? "Habilidades, quests e atributos" : "Personagens e permissões")</h3><AutoFields IncludeNames="people" HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" /></section>
+            <details class="mu-panel" id="mu-advanced" open="@(!string.IsNullOrWhiteSpace(this._currentSearchTerm))"><summary>Configurações avançadas</summary><div class="mu-fields"><AutoFields ExcludeNames="grouped" HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" /></div></details>
+        }
+        else { <AutoFields HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" /> }''')
+    with (root/'Components/Form/AutoForm.razor').open('a') as form:
+        form.write('''\n<style>
+.mu-sections{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.mu-sections a{color:#725522;text-decoration:none;border:1px solid #c5a35e;border-radius:8px;padding:9px 14px;font-weight:600}.mu-sections a:hover,.mu-sections a:focus-visible{background:#eee1c4;color:#38290c;outline:2px solid #9d7a38}.mu-panel{border:1px solid #b8bec8;border-radius:12px;padding:20px;margin:16px 0;background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#222)}.mu-panel h3,.mu-panel summary{font-size:1.1rem;font-weight:700;margin-bottom:16px}.mu-panel summary{cursor:pointer}.mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 18px}.mu-fields>div{min-width:0}.mu-panel:target{outline:2px solid #b18a42;scroll-margin-top:30px}@@media(max-width:600px){.mu-panel{padding:14px}.mu-sections a{flex:1 1 40%;text-align:center}}
+</style>''')
     replace(root/'Components/ItemEdit/ItemEdit.razor',
             '<LookupField @bind-Value="@_viewModel.Definition" />',
             '<ItemCatalog PickOnly="true" CurrentDefinition="@_viewModel.Definition" OnChoose="ChooseCatalogDefinition" />')
@@ -62,6 +89,7 @@ def patch(root):
     path.write_text(text)
     path=root/'Components/Form/ItemStorageField.razor'
     replace(path,'<div class="col-7 right-column">','''<div class="col-7 right-column">
+                @if (this._storageType == StorageType.Inventory) { <div class="alert alert-info">Os itens do catálogo entram na mochila. Para a asa aparecer no personagem, equipe-a no jogo no espaço de asas e salve; confira a classe e os requisitos do item.</div> }
                 <ItemCatalog OnChoose="AddCatalogSelection" />
                 @if (this._catalogMessage is not null) { <div role="status" class="alert alert-info">@this._catalogMessage</div> }''')
     replace(path,'    private Item? _selectedItem;', '''    private Item? _selectedItem;
