@@ -43,6 +43,16 @@ class CoreTests(unittest.TestCase):
         link=self.state/'checkout-link';link.symlink_to(common.ROOT,target_is_directory=True)
         with self.assertRaises(ValueError): common.outside_checkout(link/'nested')
 
+    def test_moved_helper_rejects_git_and_app_destinations(self):
+        checkout=self.state/'another-checkout';checkout.mkdir()
+        (checkout/'.git').write_text('gitdir: /unused/worktree\n')
+        alias=self.state/'alias';alias.symlink_to(checkout,target_is_directory=True)
+        relocated=self.state/'Host.app/Contents/Resources/Host'
+        with patch.object(common,'ROOT',relocated):
+            for path in [checkout/'private',alias/'cache',self.state/'Other.app/Contents/private']:
+                with self.subTest(path=path),self.assertRaises(ValueError): common.outside_checkout(path)
+            self.assertEqual(common.outside_checkout(self.state/'private'),(self.state/'private').resolve())
+
     def test_config_permissions_and_no_shell_evaluation(self):
         config={'ADMIN_PASSWORD':'literal-value','DB_PASSWORD':'literal-value','LAN_ADDRESS':'192.168.1.50'}
         common.write_config(config)

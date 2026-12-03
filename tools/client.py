@@ -291,7 +291,21 @@ def play(address=None):
 
 def build_host():
     require_macos()
-    # The host launcher stays next to its public source checkout; it embeds no path or secret.
-    app=ROOT/'dist/MU Host.app'
-    build_launcher(app,role='host',architectures=['arm64','x86_64'])
-    print('Built '+str(app))
+    # Bundle only public helpers so the app can move without the checkout.
+    destination=ROOT/'dist/MU Host.app'
+    staging=ROOT/'dist/MU Host.staging.app'
+    if staging.exists(): shutil.rmtree(staging)
+    helper=staging/'Contents/Resources/Host'
+    helper.mkdir(parents=True)
+    for name in ('mu','versions.json','LICENSE','THIRD_PARTY.md',
+                 'tools/common.py','tools/server.py','tools/mu.py','tools/client.py',
+                 'scripts/control.sh','server/compose.yaml','server/compose.lan.yaml',
+                 'server/disable-test-accounts.sql'):
+        (helper/name).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(ROOT/name,helper/name)
+    build_launcher(staging,role='host',architectures=['arm64','x86_64'])
+    previous=ROOT/'dist/MU Host.previous.app'
+    if previous.exists(): shutil.rmtree(previous)
+    if destination.exists(): destination.rename(previous)
+    staging.rename(destination)
+    print('Built '+str(destination)+'; this host app can be moved independently.')

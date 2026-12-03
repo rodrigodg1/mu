@@ -17,8 +17,9 @@ LOCK = json.loads((ROOT / 'versions.json').read_text())
 
 def outside_checkout(path):
     path = Path(path).expanduser().resolve()
-    if path == ROOT or ROOT in path.parents:
-        raise ValueError('Private state and caches must be outside the Git checkout.')
+    parents = (path, *path.parents)
+    if path == ROOT or ROOT in path.parents or any((parent/'.git').exists() or parent.suffix.lower()=='.app' for parent in parents):
+        raise ValueError('Private state and caches must be outside Git checkouts and app bundles.')
     return path
 
 

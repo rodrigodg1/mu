@@ -2,6 +2,10 @@
 
 All commands run from the repository root. The CLI uses a named Docker Compose project and project-labeled volumes. It never runs a global Docker prune or removes unrelated projects.
 
+`./mu build-host` builds a universal **MU Host.app** with an explicit list of public helpers and Compose files inside its resources. The app can be copied from `dist/` to `~/Applications`; it does not need to read scripts from the original checkout. It still requires Docker Desktop and Python 3 on the host, and reads the same external private configuration as the CLI. Building or moving that app does not transfer the database to another Mac; use the backup/restore procedure below for that transfer.
+
+The `mu` entry point disables Python bytecode writes. Running the bundled helper therefore leaves the signed app contents unchanged; private configuration, logs and backups remain outside the app.
+
 ## Start, stop and change the address
 
 `./mu server init --address HOST_LAN_IP` generates the private configuration on a new host. It starts only the database and loopback panel while OpenMU initializes, stops the world, disables the upstream test accounts, then records successful preparation. `./mu server start` includes `server/compose.lan.yaml` only after that step, publishing game ports on the configured private address.

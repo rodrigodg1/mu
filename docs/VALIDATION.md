@@ -12,10 +12,11 @@ Date: 2026-12-03, Australia/Brisbane. Local checks used an Apple M4 Pro Mac with
 - Installed the Apple Silicon player from the pinned runtime/data and public macOS-26 Homebrew bottles. Compared its imported library symbols with the bundled exports, rewrote external library paths, and signed the inner game and outer player app. No Homebrew installation is required on a recipient of this ready package.
 - Built a player-only ZIP outside Git, with no host module or server configuration. The package contains public third-party notices and the repository's MIT license. The initial config disables saved game credentials.
 - Built the host launcher for both ARM64 and x86_64 with `lipo`, using the same source and no embedded machine path or credential.
-- Passed 13 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation and credential/artifact detection.
+- Passed 14 unit checks covering private path boundaries, config permissions, archive traversal, host validation, initialization order, project-scoped deletion guards, the redirect protocol, checksum validation and credential/artifact detection. The path checks also reject other Git checkouts, symlinks and app bundles when the helper has been relocated.
 - Passed source auditing and Gitleaks 8.30.1 with no detected credentials. The source audit also compares public files with actual local host passwords without printing those values. Private state, exports and caches are outside the repository, not merely ignored files in it.
 - Extracted the committed source into a fresh temporary checkout, used separate external state/cache/application roots, and passed the CLI help and all 13 unit checks without the previous Desktop installation.
 - Opened the independent player launcher, entered the host's LAN address and launched its bundled native game. The game window opened. This check does not establish an authenticated multiplayer session.
+- Moved the host app outside the checkout to Applications, ran its bundled LAN doctor and opened the panel's login page through the native window. The app includes only an explicit list of public helpers; Python bytecode writes are disabled by its entry point so running them does not modify the signed bundle.
 
 ## GitHub checks
 
@@ -23,6 +24,8 @@ The [Checks run for d831529](https://github.com/rodrigodg1/mu/actions/runs/47019
 
 - Linux AMD64: source/unit checks and a fresh Docker deployment, including initialization, LAN redirect, private panel, disabled test logins, backup and a temporary database restore with matching counts.
 - Apple Silicon macOS 26 and Intel macOS 15: compiled the host launcher and verified that its executable contains ARM64 and x86_64 architectures.
+
+The same checks [passed again for fccd5e4](https://github.com/rodrigodg1/mu/actions/runs/47020243404) after the package-path correction.
 
 The first full Intel client build reached NativeAOT compilation but failed because the .NET linker split NuGet paths at spaces. The installer now supplies a temporary path without spaces to the same external package cache. The full build must be repeated before that fix is described as validated.
 

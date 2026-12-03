@@ -29,3 +29,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: ./mu build-host
       - run: lipo -info 'dist/MU Host.app/Contents/MacOS/MUHost'
+      - name: Check the moved host bundle
+        run: |
+          mu_bundle_test=$(mktemp -d)
+          ditto 'dist/MU Host.app' "$mu_bundle_test/MU Host.app"
+          "$mu_bundle_test/MU Host.app/Contents/Resources/Host/mu" --help
+          codesign --verify --deep --strict "$mu_bundle_test/MU Host.app"
+          rm -rf "$mu_bundle_test"

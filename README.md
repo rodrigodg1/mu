@@ -25,7 +25,7 @@ The initialization generates passwords outside Git, creates Docker project `mu-l
 
 Open the host-only panel at **http://127.0.0.1:8089/**. Sign in as `admin` with the generated password shown by `./mu server credentials`. Create one **Normal** game account per friend under **Accounts → Create**. Give each friend their own game login/password and the host's LAN address. Keep the panel password on the host.
 
-For a native host window, run `./mu build-host`, then open `dist/MU Host.app`. It starts/stops the Docker world, opens the panel and creates backups. Keep this app in `dist/` beside this checkout. The command-line procedures work without building that window.
+For a native host window, run `./mu build-host`, then open `dist/MU Host.app`. It includes the public host helpers and Docker configuration, so you can copy it to `~/Applications` without keeping it beside this checkout. Docker Desktop and Command Line Tools must remain installed on the host. The app starts/stops the Docker world, opens the panel and creates backups; private state stays in Application Support. The command-line procedures work without building that window.
 
 ## Player Mac: install the client
 
@@ -88,7 +88,7 @@ All private state is outside this checkout by default:
 | Docker project volumes | World database, admin encryption keys and server logs |
 | `~/Library/Application Support/MuMain/` | Per-player game preferences and logs |
 
-`MU_STATE_HOME`, `MU_CACHE_HOME` and `MU_APPLICATIONS_HOME` can override the three local roots. The tools reject paths inside this checkout for private state and caches. Keep `server/config.env` if retaining an existing PostgreSQL volume: regenerating its database password does not change the role stored in that volume.
+`MU_STATE_HOME`, `MU_CACHE_HOME` and `MU_APPLICATIONS_HOME` can override the three local roots. The tools reject paths inside Git checkouts or app bundles for these roots, including when the host helpers run from a moved app. Keep `server/config.env` if retaining an existing PostgreSQL volume: regenerating its database password does not change the role stored in that volume.
 
 ## Back up, transfer and remove
 

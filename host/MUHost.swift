@@ -8,7 +8,8 @@ private let ink = Color(red: 0.055, green: 0.062, blue: 0.074)
 
 @MainActor
 final class LocalWorld: ObservableObject {
-    let root = Bundle.main.bundleURL.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent()
+    let root = Bundle.main.resourceURL!.appendingPathComponent("Host")
+    let stateRoot = ProcessInfo.processInfo.environment["MU_STATE_HOME"].map { URL(fileURLWithPath: $0) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MU LAN")
     @Published var ready = false
     @Published var busy = false
     @Published var message = "Seu mundo está neste Mac."
@@ -17,8 +18,7 @@ final class LocalWorld: ObservableObject {
     @Published var panelRevision = 0
 
     var credentials: [String: String] {
-        let base = ProcessInfo.processInfo.environment["MU_STATE_HOME"].map { URL(fileURLWithPath: $0) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MU LAN")
-        guard let text = try? String(contentsOf: base.appendingPathComponent("server/config.env"), encoding: .utf8) else { return [:] }
+        guard let text = try? String(contentsOf: stateRoot.appendingPathComponent("server/config.env"), encoding: .utf8) else { return [:] }
         return Dictionary(text.split(separator: "\n").compactMap { line in
             let parts = line.split(separator: "=", maxSplits: 1).map(String.init)
             return parts.count == 2 ? (parts[0], parts[1]) : nil
@@ -62,7 +62,7 @@ final class LocalWorld: ObservableObject {
                     self.busy = false
                     if succeeded {
                         self.message = action == "backup" ? "Backup salvo na pasta backups." : action == "stop" ? "Mundo encerrado. Progresso salvo." : "Mundo pronto. Boa aventura."
-                        if action == "backup" { NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MU LAN/server/backups")) }
+                        if action == "backup" { NSWorkspace.shared.open(self.stateRoot.appendingPathComponent("server/backups")) }
                         self.refresh()
                         then?()
                     } else {
@@ -173,7 +173,7 @@ struct LauncherView: View {
                 HStack {
                     Text("Powered by OpenMU + MuMain").font(.system(size: 10)).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Abrir pasta") { NSWorkspace.shared.open(world.root) }
+                    Button("Arquivos locais") { NSWorkspace.shared.open(world.stateRoot) }
                     Button("Logs") { world.run("logs") }.disabled(world.busy)
                     Button("Encerrar mundo") { world.run("stop") }.disabled(world.busy || !world.ready)
                 }.buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).padding(.top, 17)
