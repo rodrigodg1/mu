@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import tempfile
 import time
 from common import (ROOT, LOCK, applications_home, cache_home, download, extract,
                     player_host, private_dir, read_config, run, state_home)
@@ -66,14 +67,20 @@ def build_runtime(jobs=None):
     openssl=run(['brew','--prefix','openssl@3'],capture=True).stdout.strip()
     environment=dict(os.environ)
     environment['PKG_CONFIG_PATH']=brew_prefix+'/opt/brotli/lib/pkgconfig:'+environment.get('PKG_CONFIG_PATH','')
-    run(['cmake','-S',source,'-B',build,'-G','Ninja Multi-Config',
-         '-DCMAKE_SYSTEM_NAME=Darwin','-DCMAKE_SYSTEM_PROCESSOR='+arch,
-         '-DCMAKE_OSX_ARCHITECTURES='+arch,'-DCMAKE_OSX_DEPLOYMENT_TARGET='+major+'.0',
-         '-DENABLE_EDITOR=OFF','-DENABLE_CONTROL_SOCKET=OFF','-DENABLE_IN_GAME_TESTS=OFF',
-         '-DMU_COPY_RUNTIME_ASSETS=OFF','-DBUILD_TESTING=OFF',
-         '-DOPENSSL_ROOT_DIR='+openssl,'-DCMAKE_PREFIX_PATH='+brew_prefix,
-         '-DCMAKE_EXE_LINKER_FLAGS=-Wl,-headerpad_max_install_names'],env=environment)
-    run(['cmake','--build',build,'--config','Release','--parallel',str(jobs or min(os.cpu_count() or 4,8))],env=environment)
+    # NativeAOT emits unquoted NuGet archive paths on macOS. Keep its package
+    # path free of spaces without moving the operator's persistent cache.
+    with tempfile.TemporaryDirectory(prefix='mu-native-',dir='/tmp') as directory:
+        packages=Path(directory)/'packages'
+        packages.symlink_to(private_dir(cache_home()/'nuget'),target_is_directory=True)
+        run(['cmake','-S',source,'-B',build,'-G','Ninja Multi-Config',
+             '-DCMAKE_SYSTEM_NAME=Darwin','-DCMAKE_SYSTEM_PROCESSOR='+arch,
+             '-DCMAKE_OSX_ARCHITECTURES='+arch,'-DCMAKE_OSX_DEPLOYMENT_TARGET='+major+'.0',
+             '-DENABLE_EDITOR=OFF','-DENABLE_CONTROL_SOCKET=OFF','-DENABLE_IN_GAME_TESTS=OFF',
+             '-DMU_COPY_RUNTIME_ASSETS=OFF','-DBUILD_TESTING=OFF',
+             '-DMU_NUGET_CACHE_DIR='+str(packages),
+             '-DOPENSSL_ROOT_DIR='+openssl,'-DCMAKE_PREFIX_PATH='+brew_prefix,
+             '-DCMAKE_EXE_LINKER_FLAGS=-Wl,-headerpad_max_install_names'],env=environment)
+        run(['cmake','--build',build,'--config','Release','--parallel',str(jobs or min(os.cpu_count() or 4,8))],env=environment)
     app=build/'src/Release/Main.app'
     if not (app/'Contents/MacOS/Main').exists(): raise ValueError('The native build did not produce Main.app.')
     return app, int(major)

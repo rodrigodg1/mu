@@ -40,6 +40,8 @@ dotnet --version
 
 This clones exactly the pinned MuMain commit, checks out its source without duplicating the large tracked data directory, makes the verified data available, and builds the native client with the editor and control socket disabled. CMake fetches pinned submodules/dependencies, while the upstream C# project pins its package versions. Downloaded sources and build outputs stay in the external cache. The build targets that Mac's major macOS version; Homebrew libraries can raise the required minimum and the generated manifest records it.
 
+The installer exposes the persistent NuGet cache through a temporary private path under `/tmp` during compilation. This avoids the .NET native linker's handling of spaces in package paths, including the default `MU LAN` cache folder. The temporary link is removed afterwards; packages remain in the external cache for later builds.
+
 The first source build can take tens of minutes and requires several GB of free space. The Homebrew toolchain is external to this repository and can change; record its versions when reporting a build failure. The `Native client build` GitHub workflow exercises this path on an Intel macOS runner when manually dispatched.
 
 ## Connect and package
