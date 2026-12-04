@@ -58,6 +58,8 @@ These writes used only disposable fixture accounts. The operator's world was bac
 
 ## Repeat the checks
 
+On December 4, 2026, the README's local and LAN initialization options were checked against the CLI on macOS. `docker compose config` was evaluated with temporary example settings for both modes: local mode bound and advertised `127.0.0.1`; LAN mode bound the example private address and advertised that address, while the administration panel remained on loopback. The 17 Python tests and the public-file audit passed. Docker Desktop was not running during this documentation check, so a fresh world, the running panel and a second-player connection were not retested.
+
 ```sh
 python3 -m unittest discover -s tests -v
 python3 tools/audit.py

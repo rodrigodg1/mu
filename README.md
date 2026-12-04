@@ -1,6 +1,6 @@
 # MU LAN
 
-Run one MU Online Season 6 Episode 3 server on a host Mac and let friends connect from separate Macs on the same LAN. The host runs OpenMU and PostgreSQL in Docker. Each player runs an independent native **MU Player.app** with no Docker, database or administrator password.
+Run a MU Online Season 6 Episode 3 world on one Mac, either for that Mac alone or with friends on the same private LAN. The host runs OpenMU and PostgreSQL in Docker. Each player runs an independent native **MU Player.app** with no Docker, database or administrator password.
 
 This repository contains the host configuration, player installer, both launcher sources, pinned downloads, backup/restore commands and tests. Runtime binaries and game assets are fetched from pinned upstream releases instead of storing hundreds of megabytes in Git. The public repository contains no player accounts, credentials, database dumps or private keys.
 
@@ -10,20 +10,35 @@ The launchers, installation/operation scripts and documentation in this reposito
 
 Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) for the Mac's architecture and open it. Install Apple's Command Line Tools (`xcode-select --install`) for Python 3 and the optional native host launcher. Use a macOS version supported by Docker Desktop. Docker currently supports its current and previous two major macOS versions; the installed game client has separate requirements below.
 
+Clone the repository on the Mac that will host the world:
+
 ```sh
 git clone https://github.com/rodrigodg1/mu.git
 cd mu
 chmod +x mu
-./mu server init --address YOUR_HOST_LAN_IP
+```
+
+For **local play on this Mac only**, initialize the local mode:
+
+```sh
+./mu server init --mode local
 ./mu server start
 ./mu server credentials
 ```
 
-Replace `YOUR_HOST_LAN_IP` with the host Mac's private IPv4 address, for example `192.168.1.50`. Find it in **System Settings → Network → your connected interface → Details → TCP/IP**. The example is not a preconfigured server address. `./mu server init` without `--address` detects the default network interface; verify the address before sharing it.
+For **play with friends on a private LAN**, initialize LAN mode instead:
+
+```sh
+./mu server init --mode lan --address YOUR_HOST_LAN_IP
+./mu server start
+./mu server credentials
+```
+
+Replace `YOUR_HOST_LAN_IP` with the host Mac's private IPv4 address, for example `192.168.1.50`. Find it in **System Settings → Network → your connected interface → Details → TCP/IP**. The example is not a preconfigured server address. LAN initialization without `--address` detects the default network interface; verify the address before sharing it. Local mode needs no LAN address and publishes game ports only on `127.0.0.1`.
 
 The initialization generates passwords outside Git, creates Docker project `mu-lan`, waits for the database and server, then disables the upstream test logins before opening game ports. It preserves existing data and never invokes OpenMU's database reinitialization flag. The image digests support both ARM64 and AMD64; Docker selects the host architecture.
 
-Open the host-only panel at **http://127.0.0.1:8089/**. Sign in as `admin` with the generated password shown by `./mu server credentials`. Create one **Normal** game account per friend under **Accounts → Create**. Give each friend their own game login/password and the host's LAN address. Keep the panel password on the host.
+Open the host-only panel at **http://127.0.0.1:8089/**. Sign in as `admin` with the generated password shown by `./mu server credentials`. Create a **Normal** game account under **Accounts → Create**. For LAN play, create a separate account for each friend and give them the host's LAN address. Keep the panel password on the host.
 
 For a native host window, run `./mu build-host`, then open `dist/MU Host.app`. It includes the public host helpers and Docker configuration, so you can copy it to `~/Applications` without keeping it beside this checkout. Docker Desktop and Command Line Tools must remain installed on the host. The app starts/stops the Docker world, opens the panel and creates backups; private state stays in Application Support. The command-line procedures work without building that window.
 
@@ -47,9 +62,9 @@ A player can also clone this repository and run `./mu client install` or double-
 open "$HOME/Applications/MU Player.app"
 ```
 
-For this Mac only, run `./mu server configure --mode local` and `./mu server start`, then enter `127.0.0.1` in **MU Player**. The game ports are restricted to this Mac. Select **Jogar**, choose **Valhalla → Server 0**, and sign in with a game account created by the host.
+For a world initialized in local mode, enter `127.0.0.1` in **MU Player** on the host Mac. Select **Jogar**, choose **Valhalla → Server 0**, and sign in with a game account created by the host.
 
-To play with friends on a private network, run `./mu server configure --mode lan --address HOST_LAN_IP` and `./mu server start`. All players, including the host, enter that LAN address in MU Player. The two modes use the same database; changing modes does not create a new world. If macOS asks, allow the game's connection to the local network.
+For a world initialized in LAN mode, all players, including the host, enter its LAN address in MU Player. To change an existing world between modes, use `./mu server configure --mode local` or `./mu server configure --mode lan --address HOST_LAN_IP`, then run `./mu server start`. Both modes use the same database; changing modes does not create a new world. If macOS asks, allow the game's connection to the local network.
 
 ### Mac compatibility
 
